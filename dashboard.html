@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FA Revision — Dashboard</title>
+<script src="data.js"></script>
+<style>
+  :root {
+    --navy: #1A3C6B; --teal: #0D7377; --green: #145A32; --purple: #4A235A;
+    --orange: #7D3200; --red: #7B241C; --mid: #555555;
+    --bg: #F0F2F5; --card: #FFFFFF; --border: #E2E8F0;
+    --text: #1A202C; --muted: #718096;
+    --test: #4A235A; --kit: #7D3200; --sh: #0D7377; --mock: #7B241C; --action: #1A3C6B;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); }
+
+  /* NAV */
+  nav { background: var(--navy); padding: 0 1.5rem; display: flex; align-items: center; gap: 2rem; height: 52px; }
+  nav .logo { color: #fff; font-weight: 700; font-size: 0.95rem; letter-spacing: 0.5px; }
+  nav a { color: #9DB3D0; text-decoration: none; font-size: 0.85rem; padding: 6px 12px; border-radius: 4px; transition: all 0.2s; }
+  nav a:hover, nav a.active { background: rgba(255,255,255,0.12); color: #fff; }
+
+  /* LAYOUT */
+  .container { max-width: 1200px; margin: 0 auto; padding: 1.5rem; }
+
+  /* COUNTDOWN HERO */
+  .hero { background: linear-gradient(135deg, var(--navy) 0%, #0D2951 100%);
+    border-radius: 12px; padding: 2rem 2.5rem; margin-bottom: 1.5rem;
+    display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2rem; }
+  .hero-title { color: rgba(255,255,255,0.6); font-size: 0.8rem; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 0.5rem; }
+  .hero-sub { color: #B8D4FF; font-size: 0.9rem; margin-top: 0.5rem; }
+  .hero-meta { color: #7FA8D8; font-size: 0.8rem; margin-top: 0.3rem; }
+  .countdown { display: flex; gap: 1.5rem; }
+  .cd-unit { text-align: center; }
+  .cd-num { font-size: 3rem; font-weight: 700; color: #fff; line-height: 1; font-variant-numeric: tabular-nums; }
+  .cd-label { color: rgba(255,255,255,0.45); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+  .cd-sep { font-size: 2.5rem; color: rgba(255,255,255,0.2); align-self: flex-start; padding-top: 4px; }
+
+  /* GRID */
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1rem; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 1rem; }
+
+  /* CARD */
+  .card { background: var(--card); border-radius: 10px; border: 1px solid var(--border); overflow: hidden; }
+  .card-header { padding: 0.85rem 1.2rem; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; }
+  .card-title { font-size: 0.8rem; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.8px; color: var(--muted); }
+  .card-body { padding: 1.2rem; }
+
+  /* STAT CARDS */
+  .stat-card { background: var(--card); border-radius: 10px; border: 1px solid var(--border);
+    padding: 1.2rem; display: flex; flex-direction: column; gap: 0.3rem; }
+  .stat-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; }
+  .stat-value { font-size: 2.2rem; font-weight: 700; line-height: 1; }
+  .stat-sub { font-size: 0.78rem; color: var(--muted); }
+  .stat-bar { height: 4px; background: var(--border); border-radius: 2px; margin-top: 0.5rem; overflow: hidden; }
+  .stat-bar-fill { height: 100%; border-radius: 2px; transition: width 0.5s ease; }
+
+  /* TODAY */
+  .today-session { display: flex; align-items: center; gap: 0.8rem; padding: 0.6rem 0;
+    border-bottom: 1px solid var(--border); cursor: pointer; transition: opacity 0.2s; }
+  .today-session:last-child { border-bottom: none; }
+  .today-session.done { opacity: 0.45; }
+  .today-session.done .ts-label { text-decoration: line-through; }
+  .ts-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .ts-type { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.5px;
+    padding: 2px 7px; border-radius: 10px; flex-shrink: 0; text-transform: uppercase; }
+  .ts-label { font-size: 0.85rem; flex: 1; }
+  .ts-check { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border);
+    flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+  .ts-check.done { background: var(--green); border-color: var(--green); }
+  .ts-check.done::after { content: '✓'; color: #fff; font-size: 12px; font-weight: 700; }
+
+  /* PHASES */
+  .phases { display: flex; gap: 0; }
+  .phase { flex: 1; padding: 0.8rem; text-align: center; position: relative; }
+  .phase:not(:last-child)::after { content: '▶'; position: absolute; right: -8px; top: 50%;
+    transform: translateY(-50%); color: var(--border); font-size: 0.7rem; z-index: 1; }
+  .phase-name { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .phase-days { font-size: 0.65rem; color: var(--muted); margin-top: 2px; }
+  .phase-bar { height: 3px; border-radius: 2px; margin-top: 6px; background: var(--border); overflow: hidden; }
+  .phase-fill { height: 100%; border-radius: 2px; transition: width 0.5s; }
+  .phase.current { background: #F8FAFC; border-radius: 8px; }
+
+  /* TOPICS GRID */
+  .topic-chip { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.7rem;
+    border-radius: 7px; border: 1px solid var(--border); font-size: 0.78rem;
+    background: var(--card); transition: all 0.2s; }
+  .topic-chip.complete { background: #E8F8F5; border-color: #0D7377; }
+  .topic-chip-name { flex: 1; font-weight: 500; }
+  .topic-chip-pri { font-size: 0.62rem; padding: 1px 5px; border-radius: 4px; font-weight: 600; }
+  .pri-CRITICAL { background: #FDEDEC; color: var(--red); }
+  .pri-HIGH { background: #FFF3E0; color: var(--orange); }
+  .pri-MEDIUM { background: #EAF2FF; color: var(--navy); }
+  .topic-actions { display: flex; gap: 3px; }
+  .ta-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); }
+  .ta-dot.done { background: var(--teal); }
+
+  /* MOCKS */
+  .mock-row { display: flex; align-items: center; gap: 1rem; padding: 0.7rem 0;
+    border-bottom: 1px solid var(--border); }
+  .mock-row:last-child { border-bottom: none; }
+  .mock-label { flex: 1; font-size: 0.85rem; }
+  .mock-badge { font-size: 0.72rem; padding: 3px 10px; border-radius: 10px;
+    font-weight: 600; text-transform: uppercase; }
+  .badge-pending { background: var(--border); color: var(--muted); }
+  .badge-done { background: #E8F8F5; color: var(--green); }
+  .badge-locked { background: #F1F1F1; color: #999; }
+
+  /* SCORE GATES */
+  .gate-row { display: flex; gap: 0.8rem; align-items: center; padding: 0.55rem 0;
+    border-bottom: 1px solid var(--border); font-size: 0.82rem; }
+  .gate-row:last-child { border-bottom: none; }
+  .gate-date { color: var(--muted); font-size: 0.75rem; min-width: 75px; }
+  .gate-label { flex: 1; }
+  .gate-target { font-weight: 600; color: var(--red); font-size: 0.78rem; }
+
+  /* WEEK BARS */
+  .week-bar { margin-bottom: 0.7rem; }
+  .wb-header { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 4px; }
+  .wb-label { font-weight: 600; }
+  .wb-pct { color: var(--muted); }
+  .wb-track { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+  .wb-fill { height: 100%; border-radius: 4px; transition: width 0.5s; }
+
+  /* LIVE DOT */
+  .live { display: flex; align-items: center; gap: 5px; }
+  .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #22C55E;
+    animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+  .live-text { font-size: 0.7rem; color: var(--muted); }
+
+  .empty-today { text-align: center; padding: 1.5rem; color: var(--muted); font-size: 0.85rem; }
+  .tag-test { background: #F3EEF9; color: var(--test); }
+  .tag-kit  { background: #FFF0E6; color: var(--kit);  }
+  .tag-sh   { background: #E8F8F8; color: var(--sh);   }
+  .tag-mock { background: #FDEDEC; color: var(--mock); }
+  .tag-action { background: #EAF2FF; color: var(--action); }
+  .dot-test { background: var(--test); }
+  .dot-kit  { background: var(--kit);  }
+  .dot-sh   { background: var(--sh);   }
+  .dot-mock { background: var(--mock); }
+  .dot-action { background: var(--action); }
+
+  @media(max-width:768px){
+    .grid-3{grid-template-columns:1fr 1fr;}
+    .hero{grid-template-columns:1fr; gap:1rem;}
+    .countdown{gap:1rem;}
+    .cd-num{font-size:2.2rem;}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="logo">FA REVISION TRACKER</span>
+  <a href="dashboard.html" class="active">Dashboard</a>
+  <a href="plan.html">Plan</a>
+  <a href="topics.html">Topics</a>
+  <span style="margin-left:auto" class="live"><span class="live-dot"></span><span class="live-text">Live sync</span></span>
+</nav>
+
+<div class="container">
+
+  <!-- HERO COUNTDOWN -->
+  <div class="hero">
+    <div>
+      <div class="hero-title">ACCA Financial Accounting</div>
+      <div id="heroTitle" style="color:#fff;font-size:1.8rem;font-weight:700;">Loading...</div>
+      <div class="hero-sub">Kaplan London · 9:00am</div>
+      <div class="hero-meta">Leave Brighton by 7:15am · Bring photo ID + calculator</div>
+    </div>
+    <div class="countdown" id="countdown">
+      <div class="cd-unit"><div class="cd-num" id="cd-days">--</div><div class="cd-label">Days</div></div>
+      <div class="cd-sep">:</div>
+      <div class="cd-unit"><div class="cd-num" id="cd-hours">--</div><div class="cd-label">Hours</div></div>
+      <div class="cd-sep">:</div>
+      <div class="cd-unit"><div class="cd-num" id="cd-mins">--</div><div class="cd-label">Mins</div></div>
+    </div>
+  </div>
+
+  <!-- STAT CARDS -->
+  <div class="grid-3" style="margin-bottom:1rem;">
+    <div class="stat-card">
+      <div class="stat-label">Overall Progress</div>
+      <div class="stat-value" id="stat-pct" style="color:var(--teal)">0%</div>
+      <div class="stat-sub" id="stat-sessions">0 of 0 sessions done</div>
+      <div class="stat-bar"><div class="stat-bar-fill" id="bar-overall" style="background:var(--teal);width:0%"></div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Topics Complete</div>
+      <div class="stat-value" id="stat-topics" style="color:var(--navy)">0/13</div>
+      <div class="stat-sub">Tests + Kit + Study Hub done</div>
+      <div class="stat-bar"><div class="stat-bar-fill" id="bar-topics" style="background:var(--navy);width:0%"></div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Mock Papers</div>
+      <div class="stat-value" id="stat-mocks" style="color:var(--red)">0/4</div>
+      <div class="stat-sub">Half mocks + Full mocks</div>
+      <div class="stat-bar"><div class="stat-bar-fill" id="bar-mocks" style="background:var(--red);width:0%"></div></div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:1rem;">
+
+    <!-- TODAY'S SESSIONS -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title" id="today-header">Today's Sessions</span>
+        <span id="today-pct" style="font-size:0.8rem;font-weight:700;color:var(--teal)"></span>
+      </div>
+      <div class="card-body" style="padding:0.6rem 1.2rem;" id="today-sessions">
+        <div class="empty-today">Loading...</div>
+      </div>
+    </div>
+
+    <!-- PHASE PROGRESS -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">Phases</span></div>
+      <div class="card-body" id="phases-body" style="padding:0.8rem 1.2rem;"></div>
+
+      <div class="card-header" style="margin-top:0.5rem;"><span class="card-title">Week Progress</span></div>
+      <div class="card-body" id="weeks-body" style="padding:0.8rem 1.2rem;"></div>
+    </div>
+
+  </div>
+
+  <div class="grid-2" style="margin-bottom:1rem;">
+
+    <!-- TOPICS AT A GLANCE -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">Topics at a Glance</span>
+        <span style="font-size:0.72rem;color:var(--muted)">● Test ● Kit ● Study Hub</span>
+      </div>
+      <div class="card-body" style="padding:0.8rem;display:grid;grid-template-columns:1fr 1fr;gap:0.4rem;" id="topics-grid"></div>
+    </div>
+
+    <!-- MOCKS + GATES -->
+    <div>
+      <div class="card" style="margin-bottom:1rem;">
+        <div class="card-header"><span class="card-title">Mock Papers</span></div>
+        <div class="card-body" style="padding:0.5rem 1.2rem;" id="mocks-body"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Score Gates</span></div>
+        <div class="card-body" style="padding:0.5rem 1.2rem;" id="gates-body"></div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+const GATES = [
+  { date:'24 May', label:'All 13 topic tests done', target:'55%+ each' },
+  { date:'24 May', label:'All Kit chapters done', target:'60%+ avg' },
+  { date:'24 May', label:'Half Mock 1 — Section A', target:'20/35 (57%+)' },
+  { date:'26 May', label:'Half Mock 2 — Section A', target:'22/35 (63%+)' },
+  { date:'28 May', label:'Full Mock 1', target:'55+ marks' },
+  { date:'30 May', label:'Full Mock 2', target:'60+ marks' },
+  { date:'2 June', label:'FA CBE Exam', target:'Pass. Target 60+.' },
+];
+
+function pad(n){ return String(n).padStart(2,'0'); }
+
+function updateCountdown(){
+  const now = new Date();
+  const diff = EXAM_DATE - now;
+  if(diff <= 0){
+    document.getElementById('cd-days').textContent = '0';
+    document.getElementById('cd-hours').textContent = '00';
+    document.getElementById('cd-mins').textContent = '00';
+    document.getElementById('heroTitle').textContent = 'EXAM DAY';
+    return;
+  }
+  const days = Math.floor(diff / 86400000);
+  const hours = Math.floor((diff % 86400000) / 3600000);
+  const mins = Math.floor((diff % 3600000) / 60000);
+  document.getElementById('cd-days').textContent = days;
+  document.getElementById('cd-hours').textContent = pad(hours);
+  document.getElementById('cd-mins').textContent = pad(mins);
+  document.getElementById('heroTitle').textContent =
+    days === 0 ? 'Exam Today!' :
+    days === 1 ? 'Exam Tomorrow' :
+    `${days} Days to Exam`;
+}
+
+function getTypeStyle(type){
+  const map = { test:['dot-test','tag-test','TEST'], kit:['dot-kit','tag-kit','KIT'],
+    sh:['dot-sh','tag-sh','SH'], mock:['dot-mock','tag-mock','MOCK'], action:['dot-action','tag-action','DO'] };
+  return map[type] || ['dot-action','tag-action','DO'];
+}
+
+function renderTodaySessions(){
+  const dayNum = getTodayDay();
+  const hdr = document.getElementById('today-header');
+  const container = document.getElementById('today-sessions');
+  const pct = document.getElementById('today-pct');
+
+  if(!dayNum){ container.innerHTML='<div class="empty-today">No sessions scheduled today.</div>'; return; }
+  const day = DAYS.find(d => d.id === dayNum);
+  if(!day || day.sessions.length === 0){
+    container.innerHTML=`<div class="empty-today">${day ? day.note : 'Rest day — no sessions.'}</div>`; return;
+  }
+
+  hdr.textContent = `${day.label} ${day.date} — Today`;
+  const p = getProgress();
+  const done = day.sessions.filter(s => p[s.id]).length;
+  pct.textContent = `${done}/${day.sessions.length}`;
+
+  container.innerHTML = day.sessions.map(s => {
+    const isDone = !!p[s.id];
+    const [dotCls, tagCls, tagLbl] = getTypeStyle(s.type);
+    return `<div class="today-session ${isDone?'done':''}" onclick="toggleAndRender('${s.id}')">
+      <span class="ts-dot ${dotCls}"></span>
+      <span class="ts-type ${tagCls}">${tagLbl}</span>
+      <span class="ts-label">${s.label}</span>
+      <span class="ts-check ${isDone?'done':''}"></span>
+    </div>`;
+  }).join('');
+}
+
+function renderStats(){
+  const s = getStats();
+  document.getElementById('stat-pct').textContent = s.pct + '%';
+  document.getElementById('stat-sessions').textContent = `${s.doneSessions} of ${s.totalSessions} sessions done`;
+  document.getElementById('bar-overall').style.width = s.pct + '%';
+  const tPct = Math.round(s.topicsDone/13*100);
+  document.getElementById('stat-topics').textContent = `${s.topicsDone}/13`;
+  document.getElementById('bar-topics').style.width = tPct + '%';
+  const mPct = Math.round(s.mocksDone/4*100);
+  document.getElementById('stat-mocks').textContent = `${s.mocksDone}/4`;
+  document.getElementById('bar-mocks').style.width = mPct + '%';
+}
+
+function renderPhases(){
+  const p = getProgress();
+  const phaseEl = document.getElementById('phases-body');
+  phaseEl.innerHTML = PHASES.map(ph => {
+    const pDays = DAYS.filter(d => ph.days.includes(d.id));
+    let tot=0, done=0;
+    pDays.forEach(d => d.sessions.forEach(s => { if(d.type!=='locked'){tot++;if(p[s.id])done++;} }));
+    const pct = tot ? Math.round(done/tot*100) : 0;
+    const isCurrent = pDays.some(d => d.id === getTodayDay());
+    return `<div style="margin-bottom:0.6rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+        <span style="font-size:0.78rem;font-weight:600;color:${ph.color}">${ph.label}</span>
+        <span style="font-size:0.72rem;color:var(--muted);">${done}/${tot} ${isCurrent?'← today':''}</span>
+      </div>
+      <div style="height:6px;background:var(--border);border-radius:3px;overflow:hidden;">
+        <div style="height:100%;width:${pct}%;background:${ph.color};border-radius:3px;transition:width 0.5s;"></div>
+      </div>
+    </div>`;
+  }).join('');
+
+  const weeksEl = document.getElementById('weeks-body');
+  const w1Days = DAYS.filter(d => d.id <= 6);
+  let w1t=0,w1d=0;
+  w1Days.forEach(d => d.sessions.forEach(s=>{w1t++;if(p[s.id])w1d++;}));
+  weeksEl.innerHTML = `
+    <div class="week-bar">
+      <div class="wb-header"><span class="wb-label">Week 1 (19–24 May)</span><span class="wb-pct">${w1t?Math.round(w1d/w1t*100):0}%</span></div>
+      <div class="wb-track"><div class="wb-fill" style="width:${w1t?Math.round(w1d/w1t*100):0}%;background:var(--teal);"></div></div>
+    </div>
+    <div class="week-bar">
+      <div class="wb-header"><span class="wb-label">Week 2 (25–31 May)</span><span class="wb-pct" style="color:#999;">Locked – rota pending</span></div>
+      <div class="wb-track"><div class="wb-fill" style="width:0%;background:#ccc;"></div></div>
+    </div>`;
+}
+
+function renderTopicsGrid(){
+  const p = getProgress();
+  const el = document.getElementById('topics-grid');
+  el.innerHTML = TOPICS.map(t => {
+    let testDone=false, kitDone=false, shDone=false;
+    if(t.done){ testDone=kitDone=shDone=true; }
+    else if(t.actions){
+      testDone = !!(t.actions.test && p[t.actions.test]);
+      kitDone  = !!(t.actions.kit_f && p[t.actions.kit_f]) || !!(t.actions.kit_h && p[t.actions.kit_h]);
+      shDone   = !!(t.actions.sh && p[t.actions.sh]);
+    }
+    const allDone = testDone && kitDone && shDone;
+    return `<div class="topic-chip ${allDone?'complete':''}">
+      <span class="topic-chip-name">${t.label}</span>
+      <div class="topic-actions">
+        <div class="ta-dot ${testDone?'done':''}" title="Test"></div>
+        <div class="ta-dot ${kitDone?'done':''}" title="Kit"></div>
+        <div class="ta-dot ${shDone?'done':''}" title="Study Hub"></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderMocks(){
+  const p = getProgress();
+  const el = document.getElementById('mocks-body');
+  el.innerHTML = MOCKS.map(m => {
+    const done = m.taskId && p[m.taskId];
+    const locked = !m.taskId;
+    return `<div class="mock-row">
+      <span class="mock-label">${m.label}</span>
+      <span class="mock-badge ${done?'badge-done':locked?'badge-locked':'badge-pending'}">
+        ${done ? '✓ Done' : locked ? '🔒 Locked' : 'Pending'}
+      </span>
+    </div>`;
+  }).join('');
+}
+
+function renderGates(){
+  const el = document.getElementById('gates-body');
+  el.innerHTML = GATES.map(g =>
+    `<div class="gate-row">
+      <span class="gate-date">${g.date}</span>
+      <span class="gate-label">${g.label}</span>
+      <span class="gate-target">${g.target}</span>
+    </div>`
+  ).join('');
+}
+
+function toggleAndRender(taskId){
+  toggleTask(taskId);
+  renderAll();
+}
+
+function renderAll(){
+  updateCountdown();
+  renderStats();
+  renderTodaySessions();
+  renderPhases();
+  renderTopicsGrid();
+  renderMocks();
+  renderGates();
+}
+
+// Live sync across tabs
+window.addEventListener('storage', e => { if(e.key === STORAGE_KEY) renderAll(); });
+try {
+  const ch = new BroadcastChannel(CHANNEL_NAME);
+  ch.onmessage = () => renderAll();
+} catch(e){}
+
+// Initial render + countdown ticker
+renderAll();
+setInterval(updateCountdown, 30000);
+</script>
+</body>
+</html>

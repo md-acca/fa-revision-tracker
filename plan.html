@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FA Revision — Plan</title>
+<script src="data.js"></script>
+<style>
+  :root {
+    --navy:#1A3C6B;--teal:#0D7377;--green:#145A32;--purple:#4A235A;
+    --orange:#7D3200;--red:#7B241C;--mid:#555555;
+    --bg:#F0F2F5;--card:#FFFFFF;--border:#E2E8F0;--text:#1A202C;--muted:#718096;
+    --test:#4A235A;--kit:#7D3200;--sh:#0D7377;--mock:#7B241C;--action:#1A3C6B;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);}
+  nav{background:var(--navy);padding:0 1.5rem;display:flex;align-items:center;gap:2rem;height:52px;}
+  nav .logo{color:#fff;font-weight:700;font-size:0.95rem;}
+  nav a{color:#9DB3D0;text-decoration:none;font-size:0.85rem;padding:6px 12px;border-radius:4px;transition:all 0.2s;}
+  nav a:hover,nav a.active{background:rgba(255,255,255,0.12);color:#fff;}
+
+  .container{max-width:900px;margin:0 auto;padding:1.5rem;}
+
+  /* PAGE HEADER */
+  .page-header{margin-bottom:1.5rem;}
+  .page-title{font-size:1.4rem;font-weight:700;color:var(--navy);}
+  .page-sub{color:var(--muted);font-size:0.85rem;margin-top:0.3rem;}
+
+  /* PHASE TABS */
+  .phase-tabs{display:flex;gap:0.5rem;margin-bottom:1.5rem;flex-wrap:wrap;}
+  .ptab{padding:5px 14px;border-radius:20px;font-size:0.78rem;font-weight:600;cursor:pointer;
+    border:1px solid var(--border);background:var(--card);color:var(--muted);transition:all 0.2s;}
+  .ptab.active{color:#fff;}
+
+  /* DAY CARD */
+  .day-card{background:var(--card);border-radius:10px;border:1px solid var(--border);
+    margin-bottom:1rem;overflow:hidden;}
+  .day-header{display:flex;align-items:center;gap:1rem;padding:0.9rem 1.2rem;
+    cursor:pointer;border-bottom:1px solid var(--border);}
+  .day-badge{padding:4px 12px;border-radius:20px;font-size:0.7rem;font-weight:700;
+    text-transform:uppercase;letter-spacing:0.5px;color:#fff;}
+  .badge-off{background:var(--green);}
+  .badge-work{background:var(--navy);}
+  .badge-rest{background:var(--mid);}
+  .badge-today-tag{background:var(--teal);}
+  .badge-locked{background:#CCC;color:#666;}
+  .day-name{font-weight:700;font-size:0.95rem;}
+  .day-date{color:var(--muted);font-size:0.82rem;}
+  .day-note{color:var(--muted);font-size:0.78rem;margin-left:auto;max-width:300px;text-align:right;}
+  .day-progress{font-size:0.78rem;font-weight:600;padding:3px 10px;border-radius:10px;
+    background:var(--border);color:var(--muted);margin-left:0.5rem;flex-shrink:0;}
+  .day-progress.complete{background:#E8F8F5;color:var(--green);}
+  .day-chevron{margin-left:0.5rem;color:var(--muted);transition:transform 0.2s;font-size:0.8rem;}
+  .day-card.collapsed .day-chevron{transform:rotate(-90deg);}
+
+  /* SESSIONS */
+  .sessions{padding:0.4rem 1.2rem 0.8rem;}
+  .day-card.collapsed .sessions{display:none;}
+
+  .session-row{display:flex;align-items:center;gap:0.9rem;padding:0.55rem 0;
+    border-bottom:1px solid #F7F9FC;cursor:pointer;transition:all 0.15s;border-radius:4px;}
+  .session-row:last-child{border-bottom:none;}
+  .session-row:hover{background:#FAFBFC;margin:0 -0.5rem;padding-left:0.5rem;padding-right:0.5rem;}
+  .session-row.done .sr-label{color:var(--muted);text-decoration:line-through;}
+  .session-row.done{opacity:0.6;}
+
+  .sr-type{font-size:0.67rem;font-weight:700;padding:2px 8px;border-radius:10px;
+    text-transform:uppercase;letter-spacing:0.4px;flex-shrink:0;min-width:42px;text-align:center;}
+  .sr-label{flex:1;font-size:0.84rem;line-height:1.3;}
+  .sr-check{width:24px;height:24px;border-radius:50%;border:2px solid var(--border);
+    flex-shrink:0;display:flex;align-items:center;justify-content:center;
+    transition:all 0.2s;cursor:pointer;}
+  .sr-check.done{background:var(--green);border-color:var(--green);}
+  .sr-check.done::after{content:'✓';color:#fff;font-size:13px;font-weight:700;}
+
+  /* TYPE COLOURS */
+  .type-test{background:#F3EEF9;color:var(--test);}
+  .type-kit {background:#FFF0E6;color:var(--kit);}
+  .type-sh  {background:#E8F8F8;color:var(--sh);}
+  .type-mock{background:#FDEDEC;color:var(--mock);}
+  .type-action{background:#EAF2FF;color:var(--action);}
+
+  /* LOCKED */
+  .locked-card{background:var(--card);border-radius:10px;border:2px dashed var(--border);
+    margin-bottom:1rem;padding:1.2rem 1.4rem;display:flex;align-items:center;gap:1rem;}
+  .lock-icon{font-size:1.4rem;opacity:0.4;}
+  .lock-day{font-weight:700;font-size:0.9rem;color:var(--muted);}
+  .lock-note{font-size:0.8rem;color:var(--muted);margin-top:2px;}
+  .lock-badge{margin-left:auto;background:#F1F1F1;color:#999;font-size:0.7rem;
+    font-weight:700;padding:3px 10px;border-radius:10px;letter-spacing:0.5px;}
+
+  /* SECTION LABELS */
+  .section-label{font-size:0.72rem;font-weight:700;text-transform:uppercase;
+    letter-spacing:1.5px;color:var(--muted);margin:1.5rem 0 0.5rem;padding-left:0.2rem;}
+
+  /* LEGEND */
+  .legend{display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1.2rem;}
+  .leg-item{display:flex;align-items:center;gap:0.4rem;font-size:0.75rem;color:var(--muted);}
+  .leg-dot{width:10px;height:10px;border-radius:3px;}
+
+  /* PROGRESS BAR TOP */
+  .progress-bar-top{height:4px;background:var(--border);border-radius:2px;margin-bottom:1.2rem;overflow:hidden;}
+  .pbt-fill{height:100%;background:var(--teal);border-radius:2px;transition:width 0.5s;}
+
+  .live{display:flex;align-items:center;gap:5px;}
+  .live-dot{width:7px;height:7px;border-radius:50%;background:#22C55E;animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.3;}}
+  .live-text{font-size:0.7rem;color:var(--muted);}
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="logo">FA REVISION TRACKER</span>
+  <a href="dashboard.html">Dashboard</a>
+  <a href="plan.html" class="active">Plan</a>
+  <a href="topics.html">Topics</a>
+  <span style="margin-left:auto" class="live"><span class="live-dot"></span><span class="live-text">Live sync</span></span>
+</nav>
+
+<div class="container">
+
+  <div class="page-header">
+    <div class="page-title">14-Day Revision Plan</div>
+    <div class="page-sub">Exam: 2 June 2026 · 9am · Kaplan London · Tick each session when complete</div>
+  </div>
+
+  <div class="progress-bar-top"><div class="pbt-fill" id="pbt"></div></div>
+
+  <div class="legend">
+    <div class="leg-item"><div class="leg-dot" style="background:var(--test)"></div> Topic Test (30Q)</div>
+    <div class="leg-item"><div class="leg-dot" style="background:var(--kit)"></div> Kaplan Kit</div>
+    <div class="leg-item"><div class="leg-dot" style="background:var(--sh)"></div> ACCA Study Hub</div>
+    <div class="leg-item"><div class="leg-dot" style="background:var(--mock)"></div> Mock Paper</div>
+    <div class="leg-item"><div class="leg-dot" style="background:var(--action)"></div> Action</div>
+  </div>
+
+  <div id="plan-container"></div>
+
+</div>
+
+<script>
+const todayDayId = getTodayDay();
+
+function typeLabel(type){
+  return {test:'TEST',kit:'KIT',sh:'SH',mock:'MOCK',action:'DO'}[type]||'DO';
+}
+
+function renderPlan(){
+  const p = getProgress();
+  const container = document.getElementById('plan-container');
+
+  // Top progress
+  const s = getStats();
+  document.getElementById('pbt').style.width = s.pct + '%';
+
+  let html = '';
+
+  // Week 1 label
+  html += `<div class="section-label">Week 1 — 19–24 May · Reactivate & Accuracy Phases</div>`;
+
+  DAYS.filter(d => d.id <= 6).forEach(day => {
+    const isToday = day.id === todayDayId;
+    const isLocked = day.type === 'locked';
+    const doneSessions = day.sessions.filter(s => p[s.id]).length;
+    const totalSessions = day.sessions.length;
+    const allDone = totalSessions > 0 && doneSessions === totalSessions;
+
+    const badgeClass = isToday ? 'badge-today-tag' :
+      day.type === 'work' ? 'badge-work' :
+      day.type === 'rest' ? 'badge-rest' : 'badge-off';
+    const badgeLabel = isToday ? 'TODAY' :
+      day.type === 'work' ? 'WORK' :
+      day.type === 'rest' ? 'REST' : 'OFF';
+
+    const progressClass = allDone ? 'complete' : '';
+
+    html += `<div class="day-card" id="day-${day.id}">
+      <div class="day-header" onclick="toggleDay(${day.id})">
+        <span class="day-badge ${badgeClass}">${badgeLabel}</span>
+        <span class="day-name">${day.label}</span>
+        <span class="day-date">${day.date}</span>
+        <span class="day-note">${day.note}</span>
+        ${totalSessions > 0 ? `<span class="day-progress ${progressClass}">${doneSessions}/${totalSessions}</span>` : ''}
+        <span class="day-chevron">▾</span>
+      </div>
+      <div class="sessions">
+        ${day.sessions.map(s => {
+          const isDone = !!p[s.id];
+          return `<div class="session-row ${isDone?'done':''}" onclick="toggleAndRender('${s.id}')">
+            <span class="sr-type type-${s.type}">${typeLabel(s.type)}</span>
+            <span class="sr-label">${s.label}</span>
+            <span class="sr-check ${isDone?'done':''}"></span>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  });
+
+  // Week 2 label
+  html += `<div class="section-label">Week 2 — 25–31 May · Speed & Stamina Phases · Locked until rota received Friday</div>`;
+
+  // Locked days
+  DAYS.filter(d => d.id >= 7 && d.id <= 13).forEach(day => {
+    html += `<div class="locked-card">
+      <span class="lock-icon">🔒</span>
+      <div>
+        <div class="lock-day">${day.label} ${day.date}</div>
+        <div class="lock-note">${day.note}</div>
+      </div>
+      <span class="lock-badge">ROTA PENDING</span>
+    </div>`;
+  });
+
+  // Rest + exam days
+  html += `<div class="section-label">Final Days</div>`;
+
+  // Day 14 (rest)
+  const day14 = DAYS.find(d => d.id === 14);
+  if(day14){
+    const doneSessions = day14.sessions.filter(s => p[s.id]).length;
+    const allDone = doneSessions === day14.sessions.length;
+    html += `<div class="day-card" id="day-14">
+      <div class="day-header" onclick="toggleDay(14)">
+        <span class="day-badge badge-rest">REST</span>
+        <span class="day-name">${day14.label}</span>
+        <span class="day-date">${day14.date}</span>
+        <span class="day-note">${day14.note}</span>
+        <span class="day-progress ${allDone?'complete':''}">${doneSessions}/${day14.sessions.length}</span>
+        <span class="day-chevron">▾</span>
+      </div>
+      <div class="sessions">
+        ${day14.sessions.map(s => {
+          const isDone = !!p[s.id];
+          return `<div class="session-row ${isDone?'done':''}" onclick="toggleAndRender('${s.id}')">
+            <span class="sr-type type-${s.type}">${typeLabel(s.type)}</span>
+            <span class="sr-label">${s.label}</span>
+            <span class="sr-check ${isDone?'done':''}"></span>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }
+
+  // Exam day
+  html += `<div class="day-card">
+    <div class="day-header" style="background:linear-gradient(90deg,#7B241C,#A93226);cursor:default;">
+      <span class="day-badge" style="background:rgba(255,255,255,0.25);color:#fff;">EXAM</span>
+      <span class="day-name" style="color:#fff;">Tuesday — Exam Day</span>
+      <span class="day-date" style="color:rgba(255,255,255,0.7);">2 June 2026</span>
+      <span class="day-note" style="color:rgba(255,255,255,0.7);">9:00am · Kaplan London · Leave Brighton by 7:15am</span>
+    </div>
+    <div class="sessions">
+      <div class="session-row" style="pointer-events:none;">
+        <span class="sr-type type-mock">EXAM</span>
+        <span class="sr-label">Section A — 35 MCQs · 70 minutes max · 2 min per question · Never leave blank</span>
+      </div>
+      <div class="session-row" style="pointer-events:none;">
+        <span class="sr-type type-mock">MTQ 1</span>
+        <span class="sr-label">Consolidation · Read full question first · Goodwill calculation FIRST always</span>
+      </div>
+      <div class="session-row" style="pointer-events:none;">
+        <span class="sr-type type-mock">MTQ 2</span>
+        <span class="sr-label">Accounts preparation · Trial balance line by line · Every adjustment in order</span>
+      </div>
+    </div>
+  </div>`;
+
+  container.innerHTML = html;
+
+  // Auto-expand today's day
+  if(todayDayId){
+    const todayCard = document.getElementById(`day-${todayDayId}`);
+    if(todayCard && !todayCard.classList.contains('collapsed')){
+      // already open
+    }
+  }
+
+  // Collapse all except today by default on first load
+  const allCards = container.querySelectorAll('.day-card[id]');
+  allCards.forEach(card => {
+    const id = parseInt(card.id.replace('day-',''));
+    if(id !== todayDayId && id !== 14){
+      card.classList.add('collapsed');
+    }
+  });
+}
+
+function toggleDay(dayId){
+  const card = document.getElementById(`day-${dayId}`);
+  if(card) card.classList.toggle('collapsed');
+}
+
+function toggleAndRender(taskId){
+  toggleTask(taskId);
+  // update just this row's visual without full re-render
+  const p = getProgress();
+  const isDone = !!p[taskId];
+  // update all rows with this taskId (could be in today view too)
+  document.querySelectorAll(`[onclick*="${taskId}"]`).forEach(row => {
+    if(row.classList.contains('session-row') || row.classList.contains('today-session')){
+      row.classList.toggle('done', isDone);
+      const check = row.querySelector('.sr-check, .ts-check');
+      if(check) check.classList.toggle('done', isDone);
+    }
+  });
+  // update day progress badge
+  updateDayProgress();
+  // update top bar
+  const s = getStats();
+  document.getElementById('pbt').style.width = s.pct + '%';
+}
+
+function updateDayProgress(){
+  const p = getProgress();
+  DAYS.forEach(day => {
+    if(day.type === 'locked' || day.sessions.length === 0) return;
+    const card = document.getElementById(`day-${day.id}`);
+    if(!card) return;
+    const badge = card.querySelector('.day-progress');
+    if(!badge) return;
+    const done = day.sessions.filter(s => p[s.id]).length;
+    badge.textContent = `${done}/${day.sessions.length}`;
+    badge.classList.toggle('complete', done === day.sessions.length);
+  });
+}
+
+// Live sync
+window.addEventListener('storage', e => { if(e.key === STORAGE_KEY){ renderPlan(); } });
+try{ const ch = new BroadcastChannel(CHANNEL_NAME); ch.onmessage = () => { updateDayProgress(); const s=getStats(); document.getElementById('pbt').style.width=s.pct+'%'; }; }catch(e){}
+
+renderPlan();
+</script>
+</body>
+</html>

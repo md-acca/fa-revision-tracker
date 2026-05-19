@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FA Revision — Topics</title>
+<script src="data.js"></script>
+<style>
+  :root {
+    --navy:#1A3C6B;--teal:#0D7377;--green:#145A32;--purple:#4A235A;
+    --orange:#7D3200;--red:#7B241C;--mid:#555555;
+    --bg:#F0F2F5;--card:#FFFFFF;--border:#E2E8F0;--text:#1A202C;--muted:#718096;
+    --test:#4A235A;--kit:#7D3200;--sh:#0D7377;--mock:#7B241C;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);}
+  nav{background:var(--navy);padding:0 1.5rem;display:flex;align-items:center;gap:2rem;height:52px;}
+  nav .logo{color:#fff;font-weight:700;font-size:0.95rem;}
+  nav a{color:#9DB3D0;text-decoration:none;font-size:0.85rem;padding:6px 12px;border-radius:4px;transition:all 0.2s;}
+  nav a:hover,nav a.active{background:rgba(255,255,255,0.12);color:#fff;}
+
+  .container{max-width:960px;margin:0 auto;padding:1.5rem;}
+  .page-title{font-size:1.4rem;font-weight:700;color:var(--navy);margin-bottom:0.3rem;}
+  .page-sub{color:var(--muted);font-size:0.85rem;margin-bottom:1.5rem;}
+
+  /* OVERALL RING */
+  .overview-bar{background:var(--card);border-radius:10px;border:1px solid var(--border);
+    padding:1.2rem 1.5rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:2rem;flex-wrap:wrap;}
+  .ov-stat{text-align:center;}
+  .ov-num{font-size:2rem;font-weight:700;line-height:1;}
+  .ov-label{font-size:0.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.7px;}
+  .ov-divider{width:1px;height:40px;background:var(--border);}
+  .ov-progress{flex:1;min-width:200px;}
+  .ov-p-label{font-size:0.8rem;font-weight:600;margin-bottom:5px;}
+  .ov-p-track{height:8px;background:var(--border);border-radius:4px;overflow:hidden;}
+  .ov-p-fill{height:100%;border-radius:4px;transition:width 0.5s;}
+
+  /* SECTION HEADER */
+  .section-hdr{display:flex;align-items:center;gap:0.7rem;margin:1.5rem 0 0.7rem;}
+  .sh-line{flex:1;height:1px;background:var(--border);}
+  .sh-label{font-size:0.72rem;font-weight:700;text-transform:uppercase;
+    letter-spacing:1.2px;color:var(--muted);white-space:nowrap;}
+
+  /* TOPIC CARD */
+  .topic-card{background:var(--card);border:1px solid var(--border);border-radius:10px;
+    margin-bottom:0.75rem;overflow:hidden;transition:border-color 0.2s;}
+  .topic-card.complete{border-color:var(--teal);}
+  .topic-card.prev-done{border-left:4px solid var(--green);}
+
+  .tc-header{padding:0.9rem 1.2rem;display:flex;align-items:center;gap:0.9rem;}
+  .tc-num{width:28px;height:28px;border-radius:50%;background:var(--border);
+    display:flex;align-items:center;justify-content:center;
+    font-size:0.72rem;font-weight:700;flex-shrink:0;color:var(--muted);}
+  .tc-num.done{background:var(--teal);color:#fff;}
+  .tc-name{font-weight:600;font-size:0.92rem;flex:1;}
+  .tc-pri{font-size:0.65rem;font-weight:700;padding:2px 8px;border-radius:10px;letter-spacing:0.4px;}
+  .pri-CRITICAL{background:#FDEDEC;color:var(--red);}
+  .pri-HIGH{background:#FFF3E0;color:var(--orange);}
+  .pri-MEDIUM{background:#EAF2FF;color:var(--navy);}
+  .tc-status{font-size:0.75rem;font-weight:600;}
+  .status-complete{color:var(--green);}
+  .status-partial{color:var(--orange);}
+  .status-not-started{color:var(--muted);}
+
+  /* ACTIONS ROW */
+  .tc-actions{padding:0.5rem 1.2rem 0.9rem 1.2rem;
+    display:grid;grid-template-columns:repeat(4,1fr);gap:0.5rem;}
+  .action-btn{border:1px solid var(--border);border-radius:8px;padding:0.6rem 0.5rem;
+    text-align:center;cursor:pointer;transition:all 0.2s;background:var(--bg);
+    display:flex;flex-direction:column;align-items:center;gap:3px;}
+  .action-btn:hover{transform:translateY(-1px);box-shadow:0 2px 8px rgba(0,0,0,0.08);}
+  .action-btn.done{border-color:transparent;}
+  .action-btn.done .ab-check{background:var(--green);border-color:var(--green);}
+  .action-btn.done .ab-check::after{content:'✓';color:#fff;font-size:11px;font-weight:700;}
+  .action-btn.disabled{pointer-events:none;opacity:0.4;cursor:default;}
+
+  .ab-icon{font-size:1rem;margin-bottom:1px;}
+  .ab-label{font-size:0.65rem;font-weight:600;text-transform:uppercase;letter-spacing:0.4px;}
+  .ab-sub{font-size:0.6rem;color:var(--muted);}
+  .ab-check{width:20px;height:20px;border-radius:50%;border:2px solid var(--border);
+    margin-top:4px;display:flex;align-items:center;justify-content:center;transition:all 0.2s;}
+
+  .ab-test .ab-label{color:var(--test);}
+  .ab-kit  .ab-label{color:var(--kit);}
+  .ab-kf   .ab-label{color:var(--kit);}
+  .ab-sh   .ab-label{color:var(--sh);}
+  .ab-test.done{background:#F3EEF9;}
+  .ab-kit.done {background:#FFF0E6;}
+  .ab-kf.done  {background:#FFF0E6;}
+  .ab-sh.done  {background:#E8F8F8;}
+
+  /* MOCKS */
+  .mock-card{background:var(--card);border:1px solid var(--border);border-radius:10px;
+    padding:1rem 1.2rem;margin-bottom:0.6rem;display:flex;align-items:center;gap:1rem;
+    cursor:pointer;transition:all 0.2s;}
+  .mock-card:hover{box-shadow:0 2px 8px rgba(0,0,0,0.08);}
+  .mock-card.done{border-color:var(--green);background:#F0FFF4;}
+  .mock-card.locked{pointer-events:none;opacity:0.5;}
+  .mock-icon{font-size:1.3rem;}
+  .mock-info{flex:1;}
+  .mock-name{font-weight:600;font-size:0.88rem;}
+  .mock-detail{font-size:0.75rem;color:var(--muted);margin-top:1px;}
+  .mock-check{width:28px;height:28px;border-radius:50%;border:2px solid var(--border);
+    display:flex;align-items:center;justify-content:center;transition:all 0.2s;flex-shrink:0;}
+  .mock-check.done{background:var(--green);border-color:var(--green);}
+  .mock-check.done::after{content:'✓';color:#fff;font-size:14px;font-weight:700;}
+
+  /* STUDY HUB CRITICAL */
+  .sh-critical-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0.5rem;margin-bottom:1.5rem;}
+  .sh-chip{background:var(--card);border:1px solid var(--border);border-radius:8px;
+    padding:0.65rem 0.9rem;display:flex;align-items:center;gap:0.7rem;
+    cursor:pointer;transition:all 0.2s;}
+  .sh-chip:hover{box-shadow:0 2px 6px rgba(0,0,0,0.08);}
+  .sh-chip.done{background:#E8F8F8;border-color:var(--teal);}
+  .sh-chip.done .sh-chip-label{color:var(--teal);}
+  .sh-chip-dot{width:9px;height:9px;border-radius:50%;background:var(--border);flex-shrink:0;}
+  .sh-chip.done .sh-chip-dot{background:var(--teal);}
+  .sh-chip-label{font-size:0.82rem;flex:1;}
+  .sh-chip-qs{font-size:0.7rem;color:var(--muted);}
+
+  /* V2 CRITICAL WEAK */
+  .v2-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:0.5rem;}
+  .v2-chip{background:var(--card);border:1px solid var(--border);border-radius:8px;
+    padding:0.65rem 0.9rem;display:flex;align-items:center;gap:0.7rem;
+    cursor:pointer;transition:all 0.2s;border-left:3px solid var(--red);}
+  .v2-chip.done{background:#FFF8F8;border-left-color:var(--green);}
+  .v2-chip.done .v2-label{color:var(--green);}
+
+  .live{display:flex;align-items:center;gap:5px;}
+  .live-dot{width:7px;height:7px;border-radius:50%;background:#22C55E;animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.3;}}
+  .live-text{font-size:0.7rem;color:var(--muted);}
+
+  @media(max-width:600px){.tc-actions{grid-template-columns:repeat(2,1fr);}
+    .sh-critical-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="logo">FA REVISION TRACKER</span>
+  <a href="dashboard.html">Dashboard</a>
+  <a href="plan.html">Plan</a>
+  <a href="topics.html" class="active">Topics</a>
+  <span style="margin-left:auto" class="live"><span class="live-dot"></span><span class="live-text">Live sync</span></span>
+</nav>
+
+<div class="container">
+
+  <div class="page-title">Topic Tracker</div>
+  <div class="page-sub">Tick each action when complete. Ticking here updates the dashboard live.</div>
+
+  <!-- OVERVIEW -->
+  <div class="overview-bar" id="overview-bar"></div>
+
+  <!-- TOPICS 1–7 (ALREADY DONE) -->
+  <div class="section-hdr">
+    <span class="sh-label">Topics 1–7 · Completed in previous weeks</span>
+    <div class="sh-line"></div>
+  </div>
+
+  <div id="prev-topics"></div>
+
+  <!-- TOPICS 8–13 (THIS PLAN) -->
+  <div class="section-hdr">
+    <span class="sh-label">Topics 8–13 · This plan — tick each action</span>
+    <div class="sh-line"></div>
+  </div>
+
+  <div id="active-topics"></div>
+
+  <!-- STUDY HUB — CRITICAL CHAPTERS -->
+  <div class="section-hdr">
+    <span class="sh-label">Study Hub — Critical Chapter Drills</span>
+    <div class="sh-line"></div>
+  </div>
+
+  <div class="sh-critical-grid" id="sh-grid"></div>
+
+  <!-- V2 WEAK AREAS -->
+  <div class="section-hdr">
+    <span class="sh-label">V2 Diagnostic Weak Areas · Additional Study Hub Reinforcement</span>
+    <div class="sh-line"></div>
+  </div>
+
+  <div class="v2-grid" id="v2-grid"></div>
+
+  <!-- MOCKS -->
+  <div class="section-hdr">
+    <span class="sh-label">Mock Papers</span>
+    <div class="sh-line"></div>
+  </div>
+
+  <div id="mocks-container"></div>
+
+</div>
+
+<script>
+
+// Extra standalone Study Hub sessions (not tied to a specific day task)
+const SH_DRILLS = [
+  { id: 'sh_dep_extra',   label: 'Depreciation (Critical)',       qs: '20Q', day: 'Day 5' },
+  { id: 'sh_br_extra',    label: 'Bank Reconciliation (V2 #3)',   qs: '15Q', day: 'Day 5' },
+  { id: 'sh_acc_extra',   label: 'Accruals & Prepayments (V2 #5)',qs: '15Q', day: 'Day 6' },
+  { id: 'sh_con2_extra',  label: 'Consolidation (2nd round)',     qs: '15Q', day: 'Day 6' },
+  { id: 'sh_err_extra',   label: 'Errors & Suspense',             qs: '15Q', day: 'Day 6' },
+];
+
+const V2_WEAK = [
+  { id: 'v2_allowance',  label: '#1 Allowance for Doubtful Debts — 4 journal scenarios',   taskId: 'd2_sh_bd'  },
+  { id: 'v2_finalaccts', label: '#2 Final Accounts MTQ — multi-component trial balance',    taskId: 'd4_test12' },
+  { id: 'v2_bankrec',    label: '#3 Bank Rec — cash book corrections vs timing differences',taskId: 'd5_sh_br'  },
+  { id: 'v2_contacc',    label: '#4 Control Accounts — receivables + payables corrections', taskId: 'd3_sh_ca'  },
+  { id: 'v2_accruals',   label: '#5 Accruals direction — opening balance errors',           taskId: 'd6_sh_acc'  },
+];
+
+function renderOverview(){
+  const p = getProgress();
+  const s = getStats();
+  const el = document.getElementById('overview-bar');
+
+  // Count active topic completions
+  let topicsDone = TOPICS.filter(t => {
+    if(t.done) return true;
+    if(!t.actions) return false;
+    return p[t.actions.test] && p[t.actions.kit_f] && p[t.actions.sh];
+  }).length;
+
+  const shDone = SH_DRILLS.filter(d => p[d.id]).length;
+  const v2Done = V2_WEAK.filter(v => p[v.taskId]).length;
+
+  el.innerHTML = `
+    <div class="ov-stat"><div class="ov-num" style="color:var(--navy)">${topicsDone}<span style="font-size:1rem;color:var(--muted)">/13</span></div><div class="ov-label">Topics Complete</div></div>
+    <div class="ov-divider"></div>
+    <div class="ov-stat"><div class="ov-num" style="color:var(--sh)">${shDone}<span style="font-size:1rem;color:var(--muted)">/${SH_DRILLS.length}</span></div><div class="ov-label">SH Drills Done</div></div>
+    <div class="ov-divider"></div>
+    <div class="ov-stat"><div class="ov-num" style="color:var(--red)">${v2Done}<span style="font-size:1rem;color:var(--muted)">/${V2_WEAK.length}</span></div><div class="ov-label">V2 Patches Done</div></div>
+    <div class="ov-divider"></div>
+    <div class="ov-stat"><div class="ov-num" style="color:var(--mock)">${s.mocksDone}<span style="font-size:1rem;color:var(--muted)">/4</span></div><div class="ov-label">Mocks Done</div></div>
+    <div class="ov-divider"></div>
+    <div class="ov-progress">
+      <div class="ov-p-label">Overall Plan Progress — ${s.pct}%</div>
+      <div class="ov-p-track"><div class="ov-p-fill" style="width:${s.pct}%;background:var(--teal)"></div></div>
+    </div>`;
+}
+
+function topicCard(t, interactive){
+  const p = getProgress();
+  let testDone=false, kitHDone=false, kitFDone=false, shDone=false;
+
+  if(t.done){ testDone=kitHDone=kitFDone=shDone=true; }
+  else if(t.actions){
+    testDone  = !!(t.actions.test  && p[t.actions.test]);
+    kitHDone  = !!(t.actions.kit_h && p[t.actions.kit_h]);
+    kitFDone  = !!(t.actions.kit_f && p[t.actions.kit_f]);
+    shDone    = !!(t.actions.sh    && p[t.actions.sh]);
+  }
+
+  const allDone = testDone && kitHDone && kitFDone && shDone;
+  const anyDone = testDone || kitHDone || kitFDone || shDone;
+  const statusText = allDone ? '✓ Complete' : anyDone ? 'In progress' : 'Not started';
+  const statusCls  = allDone ? 'status-complete' : anyDone ? 'status-partial' : 'status-not-started';
+
+  const makeBtn = (isDone, type, label, sub, taskId, cls) => {
+    const disabledCls = !interactive ? 'disabled' : '';
+    const onclick = interactive && taskId ? `onclick="toggleAction('${taskId}')"` : '';
+    return `<div class="action-btn ${cls} ${isDone?'done':''} ${disabledCls}" ${onclick}>
+      <span class="ab-label">${label}</span>
+      <span class="ab-sub">${sub}</span>
+      <span class="ab-check"></span>
+    </div>`;
+  };
+
+  const prevDoneCls = !interactive ? 'prev-done' : '';
+
+  return `<div class="topic-card ${allDone?'complete':''} ${prevDoneCls}" id="tc-${t.id}">
+    <div class="tc-header">
+      <div class="tc-num ${allDone?'done':''}">${t.id}</div>
+      <div class="tc-name">${t.label}</div>
+      <span class="tc-pri pri-${t.priority}">${t.priority}</span>
+      <span class="tc-status ${statusCls}">${statusText}</span>
+    </div>
+    ${interactive ? `<div class="tc-actions">
+      ${makeBtn(testDone,  'test', 'Test',     '30Q CBE',  t.actions?.test,  'ab-test')}
+      ${makeBtn(kitHDone,  'kit',  'Kit Half', 'First half',t.actions?.kit_h,'ab-kit')}
+      ${makeBtn(kitFDone,  'kf',   'Kit Full', 'All done', t.actions?.kit_f, 'ab-kf')}
+      ${makeBtn(shDone,    'sh',   'Study Hub','CBE drills',t.actions?.sh,   'ab-sh')}
+    </div>` : ''}
+  </div>`;
+}
+
+function renderTopics(){
+  const prevEl = document.getElementById('prev-topics');
+  const actEl  = document.getElementById('active-topics');
+
+  prevEl.innerHTML = TOPICS.filter(t => t.done).map(t => topicCard(t, false)).join('');
+  actEl.innerHTML  = TOPICS.filter(t => !t.done).map(t => topicCard(t, true)).join('');
+}
+
+function renderShGrid(){
+  const p = getProgress();
+  const el = document.getElementById('sh-grid');
+  el.innerHTML = SH_DRILLS.map(d => {
+    const isDone = !!p[d.id];
+    return `<div class="sh-chip ${isDone?'done':''}" onclick="toggleShDrill('${d.id}')">
+      <div class="sh-chip-dot"></div>
+      <span class="sh-chip-label">${d.label}</span>
+      <span class="sh-chip-qs">${d.qs}</span>
+    </div>`;
+  }).join('');
+}
+
+function renderV2(){
+  const p = getProgress();
+  const el = document.getElementById('v2-grid');
+  el.innerHTML = V2_WEAK.map(v => {
+    const isDone = !!(v.taskId && p[v.taskId]);
+    return `<div class="v2-chip ${isDone?'done':''}">
+      <div style="flex:1;font-size:0.82rem;font-weight:500;" class="v2-label">${v.label}</div>
+      <div style="font-size:0.72rem;color:${isDone?'var(--green)':'var(--muted)'};">${isDone?'✓ Done':'Pending'}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderMocks(){
+  const p = getProgress();
+  const el = document.getElementById('mocks-container');
+  el.innerHTML = MOCKS.map(m => {
+    const done = m.taskId && p[m.taskId];
+    const locked = !m.taskId;
+    const onclick = (!locked && m.taskId) ? `onclick="toggleAction('${m.taskId}')"` : '';
+    return `<div class="mock-card ${done?'done':''} ${locked?'locked':''}" ${onclick}>
+      <span class="mock-icon">${done?'✅':locked?'🔒':'📝'}</span>
+      <div class="mock-info">
+        <div class="mock-name">${m.label}</div>
+        <div class="mock-detail">${done?'Completed':'Click to mark done when finished'}</div>
+      </div>
+      <div class="mock-check ${done?'done':''}"></div>
+    </div>`;
+  }).join('');
+}
+
+function toggleAction(taskId){
+  if(!taskId) return;
+  toggleTask(taskId);
+  renderAll();
+}
+
+function toggleShDrill(drillId){
+  const p = getProgress();
+  p[drillId] = !p[drillId];
+  saveProgress(p);
+  try{ const ch = new BroadcastChannel(CHANNEL_NAME); ch.postMessage({type:'update'}); ch.close(); }catch(e){}
+  renderAll();
+}
+
+function renderAll(){
+  renderOverview();
+  renderTopics();
+  renderShGrid();
+  renderV2();
+  renderMocks();
+}
+
+// Live sync
+window.addEventListener('storage', e => { if(e.key === STORAGE_KEY) renderAll(); });
+try{ const ch = new BroadcastChannel(CHANNEL_NAME); ch.onmessage = () => renderAll(); }catch(e){}
+
+renderAll();
+</script>
+</body>
+</html>
